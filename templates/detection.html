@@ -1,0 +1,170 @@
+
+{% extends "base.html" %}
+
+{% block title %}Detection - Traffic Violation Detection System{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="card fade-in">
+        <div class="card-header">
+            <h1 class="card-title">
+                <i class="fas fa-video"></i> Traffic Violation Detection
+            </h1>
+            <p style="color: #6c757d; margin: 0;">Upload and process video files for violation detection</p>
+        </div>
+
+        <!-- Upload Section -->
+        <div class="card">
+            <h3 style="margin-bottom: 1.5rem; color: #2c3e50;">
+                <i class="fas fa-upload"></i> Upload Video
+            </h3>
+
+            <form id="upload-form" enctype="multipart/form-data">
+                <div class="file-upload">
+                    <input type="file" id="video-file" name="video" accept=".mp4,.avi,.mov,.mkv" required>
+                    <label for="video-file" class="file-upload-label">
+                        <i class="fas fa-cloud-upload-alt" style="font-size: 3rem; color: #667eea; margin-bottom: 1rem;"></i>
+                        <div class="file-upload-text">
+                            <strong>Click to select video file</strong><br>
+                            <small>Supported formats: MP4, AVI, MOV, MKV</small>
+                        </div>
+                    </label>
+                </div>
+
+                <div id="file-info"></div>
+
+                <button type="submit" class="btn btn-success" style="width: 100%; margin-top: 1rem;">
+                    <i class="fas fa-play"></i> Start Processing
+                </button>
+            </form>
+        </div>
+
+        <!-- Processing Status -->
+        <div id="processing-status" class="status-message" style="display: none;">
+            <div id="status-message">Ready to process video</div>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="progress" style="display: none;" id="progress-container">
+            <div id="progress-bar" class="progress-bar" style="width: 0%;">0%</div>
+        </div>
+
+        <!-- Detection Information -->
+        <div class="card">
+            <h3 style="margin-bottom: 1.5rem; color: #2c3e50;">
+                <i class="fas fa-info-circle"></i> Detection Process
+            </h3>
+
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem;">
+                <div>
+                    <h5 style="color: #667eea; margin-bottom: 1rem;">
+                        <i class="fas fa-cog"></i> Processing Steps
+                    </h5>
+                    <ul style="list-style: none; padding: 0;">
+                        <li style="padding: 0.5rem 0; border-left: 3px solid #28a745; padding-left: 1rem; margin-bottom: 0.5rem;">
+                            <strong>1. Model Loading</strong><br>
+                            <small>Initialize YOLO and InsightFace models</small>
+                        </li>
+                        <li style="padding: 0.5rem 0; border-left: 3px solid #ffc107; padding-left: 1rem; margin-bottom: 0.5rem;">
+                            <strong>2. Vehicle Detection</strong><br>
+                            <small>Detect motorcycles and riders in video</small>
+                        </li>
+                        <li style="padding: 0.5rem 0; border-left: 3px solid #dc3545; padding-left: 1rem; margin-bottom: 0.5rem;">
+                            <strong>3. Violation Analysis</strong><br>
+                            <small>Check for helmet violations</small>
+                        </li>
+                        <li style="padding: 0.5rem 0; border-left: 3px solid #17a2b8; padding-left: 1rem; margin-bottom: 0.5rem;">
+                            <strong>4. Face Recognition</strong><br>
+                            <small>Match violators with student database</small>
+                        </li>
+                        <li style="padding: 0.5rem 0; border-left: 3px solid #6f42c1; padding-left: 1rem;">
+                            <strong>5. Notification</strong><br>
+                            <small>Send email alerts to tutors</small>
+                        </li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h5 style="color: #667eea; margin-bottom: 1rem;">
+                        <i class="fas fa-chart-line"></i> Detection Statistics
+                    </h5>
+                    <div style="background: #f8f9fa; padding: 1.5rem; border-radius: 10px;">
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                            <div style="text-align: center;">
+                                <div style="font-size: 2rem; font-weight: bold; color: #667eea;">50</div>
+                                <div style="font-size: 0.9rem; color: #6c757d;">Frames/Process</div>
+                            </div>
+                            <div style="text-align: center;">
+                                <div style="font-size: 2rem; font-weight: bold; color: #28a745;">0.55</div>
+                                <div style="font-size: 0.9rem; color: #6c757d;">Face Match Threshold</div>
+                            </div>
+                            <div style="text-align: center;">
+                                <div style="font-size: 2rem; font-weight: bold; color: #ffc107;">640px</div>
+                                <div style="font-size: 0.9rem; color: #6c757d;">Detection Resolution</div>
+                            </div>
+                            <div style="text-align: center;">
+                                <div style="font-size: 2rem; font-weight: bold; color: #dc3545;">0.25</div>
+                                <div style="font-size: 0.9rem; color: #6c757d;">Confidence Threshold</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Model Information -->
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem;">
+            <div class="card" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
+                <div style="text-align: center;">
+                    <i class="fas fa-car" style="font-size: 3rem; margin-bottom: 1rem;"></i>
+                    <h4>Vehicle Detection</h4>
+                    <p style="opacity: 0.9;">YOLOv8 model for detecting motorcycles and persons in traffic scenes</p>
+                    <div style="background: rgba(255,255,255,0.2); padding: 0.5rem; border-radius: 8px; margin-top: 1rem;">
+                        <strong>Model:</strong> yolov8n.pt
+                    </div>
+                </div>
+            </div>
+
+            <div class="card" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); color: white;">
+                <div style="text-align: center;">
+                    <i class="fas fa-hard-hat" style="font-size: 3rem; margin-bottom: 1rem;"></i>
+                    <h4>Helmet Detection</h4>
+                    <p style="opacity: 0.9;">Specialized model for detecting helmet violations among motorcycle riders</p>
+                    <div style="background: rgba(255,255,255,0.2); padding: 0.5rem; border-radius: 8px; margin-top: 1rem;">
+                        <strong>Model:</strong> best.pt
+                    </div>
+                </div>
+            </div>
+
+            <div class="card" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); color: white;">
+                <div style="text-align: center;">
+                    <i class="fas fa-user-check" style="font-size: 3rem; margin-bottom: 1rem;"></i>
+                    <h4>Face Recognition</h4>
+                    <p style="opacity: 0.9;">InsightFace model for matching detected violators with student database</p>
+                    <div style="background: rgba(255,255,255,0.2); padding: 0.5rem; border-radius: 8px; margin-top: 1rem;">
+                        <strong>Model:</strong> buffalo_l
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Override the status check initialization for detection page
+document.addEventListener('DOMContentLoaded', function() {
+    const statusContainer = document.getElementById('processing-status');
+    const progressContainer = document.getElementById('progress-container');
+
+    // Show processing elements when needed
+    const originalStartStatusCheck = TrafficViolationApp.prototype.startStatusCheck;
+    if (window.TrafficViolationApp) {
+        TrafficViolationApp.prototype.startStatusCheck = function() {
+            statusContainer.style.display = 'block';
+            progressContainer.style.display = 'block';
+            return originalStartStatusCheck.call(this);
+        };
+    }
+});
+</script>
+{% endblock %}

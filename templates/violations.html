@@ -1,0 +1,155 @@
+
+{% extends "base.html" %}
+
+{% block title %}Violations - Traffic Violation Detection System{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="card fade-in">
+        <div class="card-header">
+            <h1 class="card-title">
+                <i class="fas fa-exclamation-triangle"></i> Violations Database
+            </h1>
+            <p style="color: #6c757d; margin: 0;">Monitor and manage traffic violation records</p>
+        </div>
+
+        <!-- Filters -->
+        <div class="card" style="background-color: #f8f9fa;">
+            <form method="GET" class="filter-form">
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; align-items: end;">
+                    <div class="form-group">
+                        <label for="violation_type" class="form-label">Violation Type</label>
+                        <select class="form-control form-select" id="violation_type" name="violation_type">
+                            <option value="All" {{ 'selected' if filters.violation_type == 'All' else '' }}>All Types</option>
+                            <option value="Without Helmet" {{ 'selected' if filters.violation_type == 'Without Helmet' else '' }}>Without Helmet</option>
+                            <option value="Triple Riding" {{ 'selected' if filters.violation_type == 'Triple Riding' else '' }}>Triple Riding</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="date_filter" class="form-label">Date</label>
+                        <input type="text" 
+                               class="form-control" 
+                               id="date_filter" 
+                               name="date_filter" 
+                               placeholder="DD-MM-YYYY"
+                               value="{{ filters.date_filter }}">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="student_filter" class="form-label">Student Name</label>
+                        <input type="text" 
+                               class="form-control" 
+                               id="student_filter" 
+                               name="student_filter" 
+                               placeholder="Student name"
+                               value="{{ filters.student_filter }}">
+                    </div>
+
+                    <div class="form-group">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-filter"></i> Apply Filters
+                        </button>
+                        <a href="{{ url_for('violations') }}" class="btn btn-secondary">
+                            <i class="fas fa-times"></i> Clear
+                        </a>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <!-- Violations Table -->
+        {% if violations %}
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Violation Type</th>
+                        <th>Student Name</th>
+                        <th>Date</th>
+                        <th>Time</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for violation in violations %}
+                    <tr class="slide-in" style="animation-delay: {{ loop.index0 * 0.1 }}s;">
+                        <td>{{ violation[0] }}</td>
+                        <td>
+                            <span class="badge" style="
+                                background-color: {{ '#dc3545' if 'Helmet' in violation[1] else '#ffc107' }}; 
+                                color: white; 
+                                padding: 0.4rem 0.8rem; 
+                                border-radius: 15px; 
+                                font-size: 0.8rem;
+                                font-weight: 500;
+                            ">
+                                <i class="fas fa-{{ 'hard-hat' if 'Helmet' in violation[1] else 'motorcycle' }}"></i>
+                                {{ violation[1] }}
+                            </span>
+                        </td>
+                        <td>
+                            <strong>{{ violation[2] if violation[2] != 'Unknown' else 'Unidentified' }}</strong>
+                            {% if violation[2] == 'Unknown' %}
+                            <small style="color: #dc3545;">
+                                <i class="fas fa-user-slash"></i> Not Recognized
+                            </small>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <i class="fas fa-calendar-alt"></i> {{ violation[3] }}
+                        </td>
+                        <td>
+                            <i class="fas fa-clock"></i> {{ violation[4] }}
+                        </td>
+                        <td>
+                            <a href="{{ url_for('violation_detail', violation_id=violation[0]) }}" 
+                               class="btn btn-info" 
+                               style="padding: 0.4rem 0.8rem; font-size: 0.85rem;">
+                                <i class="fas fa-eye"></i> View Details
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div style="text-align: center; padding: 3rem; color: #6c757d;">
+            <i class="fas fa-search" style="font-size: 3rem; margin-bottom: 1rem; opacity: 0.5;"></i>
+            <h3>No Violations Found</h3>
+            <p>No violations match your current filters or no violations have been recorded yet.</p>
+            <a href="{{ url_for('detection') }}" class="btn btn-primary">
+                <i class="fas fa-play"></i> Start Detection
+            </a>
+        </div>
+        {% endif %}
+
+        <!-- Statistics Summary -->
+        <div class="card" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); color: white;">
+            <div style="text-align: center;">
+                <h4><i class="fas fa-chart-bar"></i> Violation Statistics</h4>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1rem; margin-top: 1rem;">
+                    <div>
+                        <div style="font-size: 2rem; font-weight: bold;">{{ violations|length }}</div>
+                        <div style="opacity: 0.9;">Current Results</div>
+                    </div>
+                    <div>
+                        <div style="font-size: 2rem; font-weight: bold;">
+                            {{ violations|selectattr('2', 'ne', 'Unknown')|list|length }}
+                        </div>
+                        <div style="opacity: 0.9;">Identified Students</div>
+                    </div>
+                    <div>
+                        <div style="font-size: 2rem; font-weight: bold;">
+                            {{ violations|selectattr('2', 'eq', 'Unknown')|list|length }}
+                        </div>
+                        <div style="opacity: 0.9;">Unidentified</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

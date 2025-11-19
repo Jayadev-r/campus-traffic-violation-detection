@@ -1,0 +1,179 @@
+
+{% extends "base.html" %}
+
+{% block title %}Students - Traffic Violation Detection System{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="card fade-in">
+        <div class="card-header">
+            <h1 class="card-title">
+                <i class="fas fa-users"></i> Students Database
+            </h1>
+            <p style="color: #6c757d; margin: 0;">Manage registered students and their information</p>
+        </div>
+
+        <!-- Filters -->
+        <div class="card" style="background-color: #f8f9fa;">
+            <form method="GET" class="filter-form">
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; align-items: end;">
+                    <div class="form-group">
+                        <label for="dept_filter" class="form-label">Department</label>
+                        <input type="text" 
+                               class="form-control" 
+                               id="dept_filter" 
+                               name="dept_filter" 
+                               placeholder="Department"
+                               value="{{ filters.dept_filter }}">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="name_filter" class="form-label">Student Name</label>
+                        <input type="text" 
+                               class="form-control" 
+                               id="name_filter" 
+                               name="name_filter" 
+                               placeholder="Student name"
+                               value="{{ filters.name_filter }}">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="roll_filter" class="form-label">Roll Number</label>
+                        <input type="text" 
+                               class="form-control" 
+                               id="roll_filter" 
+                               name="roll_filter" 
+                               placeholder="Roll number"
+                               value="{{ filters.roll_filter }}">
+                    </div>
+
+                    <div class="form-group">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-filter"></i> Apply Filters
+                        </button>
+                        <a href="{{ url_for('students') }}" class="btn btn-secondary">
+                            <i class="fas fa-times"></i> Clear
+                        </a>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <!-- Students Table -->
+        {% if students %}
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Roll Number</th>
+                        <th>Student Name</th>
+                        <th>Department</th>
+                        <th>Tutor</th>
+                        <th>Photo</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for student in students %}
+                    <tr class="slide-in" style="animation-delay: {{ loop.index0 * 0.05 }}s;">
+                        <td>
+                            <strong style="color: #667eea;">{{ student[0] }}</strong>
+                        </td>
+                        <td>
+                            <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                <i class="fas fa-user" style="color: #28a745;"></i>
+                                <strong>{{ student[1] }}</strong>
+                            </div>
+                        </td>
+                        <td>
+                            <span style="
+                                background-color: #e9ecef; 
+                                color: #495057; 
+                                padding: 0.3rem 0.6rem; 
+                                border-radius: 12px; 
+                                font-size: 0.8rem;
+                                font-weight: 500;
+                            ">
+                                {{ student[2] }}
+                            </span>
+                        </td>
+                        <td>
+                            {% if student[3] %}
+                                <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                    <i class="fas fa-chalkboard-teacher" style="color: #667eea;"></i>
+                                    {{ student[3] }}
+                                </div>
+                            {% else %}
+                                <span style="color: #dc3545; font-style: italic;">
+                                    <i class="fas fa-exclamation-triangle"></i> No Tutor Assigned
+                                </span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if student[4] %}
+                                <div style="
+                                    width: 50px; 
+                                    height: 50px; 
+                                    background-color: #e9ecef; 
+                                    border-radius: 50%; 
+                                    display: flex; 
+                                    align-items: center; 
+                                    justify-content: center;
+                                    border: 2px solid #28a745;
+                                ">
+                                    <i class="fas fa-user" style="color: #28a745;"></i>
+                                </div>
+                            {% else %}
+                                <div style="
+                                    width: 50px; 
+                                    height: 50px; 
+                                    background-color: #f8d7da; 
+                                    border-radius: 50%; 
+                                    display: flex; 
+                                    align-items: center; 
+                                    justify-content: center;
+                                    border: 2px solid #dc3545;
+                                ">
+                                    <i class="fas fa-user-slash" style="color: #dc3545;"></i>
+                                </div>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div style="text-align: center; padding: 3rem; color: #6c757d;">
+            <i class="fas fa-users" style="font-size: 3rem; margin-bottom: 1rem; opacity: 0.5;"></i>
+            <h3>No Students Found</h3>
+            <p>No students match your current filters or no students have been registered yet.</p>
+        </div>
+        {% endif %}
+
+        <!-- Statistics Summary -->
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 2rem; margin-top: 2rem;">
+            <div class="card" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); color: white; text-align: center;">
+                <h4><i class="fas fa-graduation-cap"></i> Total Students</h4>
+                <div style="font-size: 3rem; font-weight: bold; margin: 1rem 0;">{{ students|length }}</div>
+                <p style="opacity: 0.9;">Registered in System</p>
+            </div>
+
+            <div class="card" style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%); color: white; text-align: center;">
+                <h4><i class="fas fa-camera"></i> With Photos</h4>
+                <div style="font-size: 3rem; font-weight: bold; margin: 1rem 0;">
+                    {{ students|selectattr('4')|list|length }}
+                </div>
+                <p style="opacity: 0.9;">Face Recognition Ready</p>
+            </div>
+
+            <div class="card" style="background: linear-gradient(135deg, #fa709a 0%, #fee140 100%); color: white; text-align: center;">
+                <h4><i class="fas fa-building"></i> Departments</h4>
+                <div style="font-size: 3rem; font-weight: bold; margin: 1rem 0;">
+                    {{ students|map(attribute='2')|unique|list|length }}
+                </div>
+                <p style="opacity: 0.9;">Different Departments</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

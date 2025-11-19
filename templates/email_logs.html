@@ -1,0 +1,167 @@
+
+{% extends "base.html" %}
+
+{% block title %}Email Logs - Traffic Violation Detection System{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="card fade-in">
+        <div class="card-header">
+            <h1 class="card-title">
+                <i class="fas fa-envelope"></i> Email Notification Logs
+            </h1>
+            <p style="color: #6c757d; margin: 0;">Track email notifications sent to tutors about violations</p>
+        </div>
+
+        <!-- Email Logs Table -->
+        {% if logs %}
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Student Name</th>
+                        <th>Roll Number</th>
+                        <th>Tutor Email</th>
+                        <th>Send Time</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for log in logs %}
+                    <tr class="slide-in" style="animation-delay: {{ loop.index0 * 0.05 }}s;">
+                        <td>{{ log[0] }}</td>
+                        <td>
+                            <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                <i class="fas fa-user" style="color: #28a745;"></i>
+                                <strong>{{ log[1] }}</strong>
+                            </div>
+                        </td>
+                        <td>
+                            <span style="
+                                background-color: #667eea; 
+                                color: white; 
+                                padding: 0.3rem 0.6rem; 
+                                border-radius: 12px; 
+                                font-size: 0.8rem;
+                                font-weight: 500;
+                            ">
+                                {{ log[2] }}
+                            </span>
+                        </td>
+                        <td>
+                            <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                <i class="fas fa-envelope" style="color: #667eea;"></i>
+                                <a href="mailto:{{ log[3] }}" style="color: #667eea; text-decoration: none;">
+                                    {{ log[3] }}
+                                </a>
+                            </div>
+                        </td>
+                        <td>
+                            <div style="display: flex; flex-direction: column; font-size: 0.9rem;">
+                                <span><i class="fas fa-calendar-alt"></i> {{ log[4].split()[0] if log[4] else 'N/A' }}</span>
+                                <small style="color: #6c757d;">
+                                    <i class="fas fa-clock"></i> {{ log[4].split()[1] if log[4] and ' ' in log[4] else 'N/A' }}
+                                </small>
+                            </div>
+                        </td>
+                        <td>
+                            {% if log[5] == 'Sent' %}
+                                <span style="
+                                    background-color: #28a745; 
+                                    color: white; 
+                                    padding: 0.4rem 0.8rem; 
+                                    border-radius: 15px; 
+                                    font-size: 0.8rem;
+                                    font-weight: 500;
+                                ">
+                                    <i class="fas fa-check-circle"></i> {{ log[5] }}
+                                </span>
+                            {% elif log[5] == 'Failed' %}
+                                <span style="
+                                    background-color: #dc3545; 
+                                    color: white; 
+                                    padding: 0.4rem 0.8rem; 
+                                    border-radius: 15px; 
+                                    font-size: 0.8rem;
+                                    font-weight: 500;
+                                ">
+                                    <i class="fas fa-exclamation-circle"></i> {{ log[5] }}
+                                </span>
+                            {% else %}
+                                <span style="
+                                    background-color: #ffc107; 
+                                    color: white; 
+                                    padding: 0.4rem 0.8rem; 
+                                    border-radius: 15px; 
+                                    font-size: 0.8rem;
+                                    font-weight: 500;
+                                ">
+                                    <i class="fas fa-hourglass-half"></i> {{ log[5] }}
+                                </span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div style="text-align: center; padding: 3rem; color: #6c757d;">
+            <i class="fas fa-envelope-open" style="font-size: 3rem; margin-bottom: 1rem; opacity: 0.5;"></i>
+            <h3>No Email Logs Found</h3>
+            <p>No email notifications have been sent yet. Start processing videos to generate email logs.</p>
+            <a href="{{ url_for('detection') }}" class="btn btn-primary">
+                <i class="fas fa-play"></i> Start Detection
+            </a>
+        </div>
+        {% endif %}
+
+        <!-- Statistics Cards -->
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 2rem; margin-top: 2rem;">
+            <div class="card" style="background: linear-gradient(135deg, #28a745 0%, #20c997 100%); color: white; text-align: center;">
+                <h4><i class="fas fa-paper-plane"></i> Total Sent</h4>
+                <div style="font-size: 3rem; font-weight: bold; margin: 1rem 0;">
+                    {{ logs|selectattr('5', 'eq', 'Sent')|list|length }}
+                </div>
+                <p style="opacity: 0.9;">Successful Notifications</p>
+            </div>
+
+            <div class="card" style="background: linear-gradient(135deg, #dc3545 0%, #e74c3c 100%); color: white; text-align: center;">
+                <h4><i class="fas fa-exclamation-triangle"></i> Failed</h4>
+                <div style="font-size: 3rem; font-weight: bold; margin: 1rem 0;">
+                    {{ logs|selectattr('5', 'eq', 'Failed')|list|length }}
+                </div>
+                <p style="opacity: 0.9;">Failed Attempts</p>
+            </div>
+
+            <div class="card" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; text-align: center;">
+                <h4><i class="fas fa-chart-line"></i> Success Rate</h4>
+                <div style="font-size: 3rem; font-weight: bold; margin: 1rem 0;">
+                    {% if logs|length > 0 %}
+                        {{ ((logs|selectattr('5', 'eq', 'Sent')|list|length / logs|length) * 100)|round(1) }}%
+                    {% else %}
+                        0%
+                    {% endif %}
+                </div>
+                <p style="opacity: 0.9;">Email Delivery Rate</p>
+            </div>
+
+            <div class="card" style="background: linear-gradient(135deg, #17a2b8 0%, #138496 100%); color: white; text-align: center;">
+                <h4><i class="fas fa-users"></i> Notified Students</h4>
+                <div style="font-size: 3rem; font-weight: bold; margin: 1rem 0;">
+                    {{ logs|map(attribute='1')|unique|list|length }}
+                </div>
+                <p style="opacity: 0.9;">Unique Students</p>
+            </div>
+        </div>
+
+        <!-- Refresh Button -->
+        <div style="text-align: center; margin-top: 2rem;">
+            <button class="btn btn-primary btn-refresh" onclick="window.location.reload()">
+                <i class="fas fa-sync-alt"></i> Refresh Logs
+            </button>
+        </div>
+    </div>
+</div>
+{% endblock %}

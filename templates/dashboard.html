@@ -1,0 +1,123 @@
+
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Traffic Violation Detection System{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="card fade-in">
+        <div class="card-header">
+            <h1 class="card-title">
+                <i class="fas fa-tachometer-alt"></i> Dashboard
+            </h1>
+            <p style="color: #6c757d; margin: 0;">Welcome to the Traffic Violation Detection System</p>
+        </div>
+
+        <!-- Statistics Cards -->
+        <div class="stats-row">
+            <div class="stat-card violations">
+                <span class="stat-value" data-count="{{ stats.violations_count }}">{{ stats.violations_count }}</span>
+                <span class="stat-label">Total Violations</span>
+            </div>
+            <div class="stat-card students">
+                <span class="stat-value" data-count="{{ stats.students_count }}">{{ stats.students_count }}</span>
+                <span class="stat-label">Registered Students</span>
+            </div>
+            <div class="stat-card emails">
+                <span class="stat-value" data-count="{{ stats.emails_count }}">{{ stats.emails_count }}</span>
+                <span class="stat-label">Emails Sent</span>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="card">
+            <h3 style="margin-bottom: 1.5rem; color: #2c3e50;">
+                <i class="fas fa-bolt"></i> Quick Actions
+            </h3>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
+                <a href="{{ url_for('detection') }}" class="btn btn-primary">
+                    <i class="fas fa-play"></i> Start Detection
+                </a>
+                <a href="{{ url_for('violations') }}" class="btn btn-warning">
+                    <i class="fas fa-list"></i> View Violations
+                </a>
+                <a href="{{ url_for('students') }}" class="btn btn-info">
+                    <i class="fas fa-users"></i> View Students
+                </a>
+                <a href="{{ url_for('email_logs') }}" class="btn btn-success">
+                    <i class="fas fa-envelope"></i> Email Logs
+                </a>
+            </div>
+        </div>
+
+        <!-- Recent Violations -->
+        {% if stats.recent_violations %}
+        <div class="card">
+            <h3 style="margin-bottom: 1.5rem; color: #2c3e50;">
+                <i class="fas fa-clock"></i> Recent Violations
+            </h3>
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Violation Type</th>
+                            <th>Student Name</th>
+                            <th>Date</th>
+                            <th>Time</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for violation in stats.recent_violations %}
+                        <tr>
+                            <td>{{ violation[0] }}</td>
+                            <td>
+                                <span class="badge" style="background-color: #dc3545; color: white; padding: 0.3rem 0.6rem; border-radius: 12px; font-size: 0.8rem;">
+                                    {{ violation[1] }}
+                                </span>
+                            </td>
+                            <td>{{ violation[2] }}</td>
+                            <td>{{ violation[3] }}</td>
+                            <td>{{ violation[4] }}</td>
+                            <td>
+                                <a href="{{ url_for('violation_detail', violation_id=violation[0]) }}" class="btn btn-info" style="padding: 0.3rem 0.6rem; font-size: 0.8rem;">
+                                    <i class="fas fa-eye"></i> View
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- System Information -->
+        <div class="card">
+            <h3 style="margin-bottom: 1.5rem; color: #2c3e50;">
+                <i class="fas fa-info-circle"></i> System Information
+            </h3>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem;">
+                <div>
+                    <h5 style="color: #667eea; margin-bottom: 0.5rem;">Detection Models</h5>
+                    <ul style="list-style: none; padding: 0;">
+                        <li style="padding: 0.3rem 0;"><i class="fas fa-check-circle" style="color: #28a745;"></i> YOLOv8 Vehicle Detection</li>
+                        <li style="padding: 0.3rem 0;"><i class="fas fa-check-circle" style="color: #28a745;"></i> Helmet Detection Model</li>
+                        <li style="padding: 0.3rem 0;"><i class="fas fa-check-circle" style="color: #28a745;"></i> InsightFace Recognition</li>
+                    </ul>
+                </div>
+                <div>
+                    <h5 style="color: #667eea; margin-bottom: 0.5rem;">Features</h5>
+                    <ul style="list-style: none; padding: 0;">
+                        <li style="padding: 0.3rem 0;"><i class="fas fa-check-circle" style="color: #28a745;"></i> Real-time Video Processing</li>
+                        <li style="padding: 0.3rem 0;"><i class="fas fa-check-circle" style="color: #28a745;"></i> Automated Email Notifications</li>
+                        <li style="padding: 0.3rem 0;"><i class="fas fa-check-circle" style="color: #28a745;"></i> Student Face Recognition</li>
+                        <li style="padding: 0.3rem 0;"><i class="fas fa-check-circle" style="color: #28a745;"></i> Violation Database Logging</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

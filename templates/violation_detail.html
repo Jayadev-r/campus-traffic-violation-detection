@@ -1,0 +1,160 @@
+
+{% extends "base.html" %}
+
+{% block title %}Violation Details - Traffic Violation Detection System{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="card fade-in">
+        <div class="card-header">
+            <h1 class="card-title">
+                <i class="fas fa-info-circle"></i> Violation Details
+            </h1>
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 1rem;">
+                <p style="color: #6c757d; margin: 0;">Detailed information about violation #{{ violation[0] }}</p>
+                <a href="{{ url_for('violations') }}" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left"></i> Back to Violations
+                </a>
+            </div>
+        </div>
+
+        <!-- Violation Information -->
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-bottom: 2rem;">
+            <div class="card">
+                <h3 style="margin-bottom: 1.5rem; color: #2c3e50;">
+                    <i class="fas fa-clipboard-list"></i> Basic Information
+                </h3>
+
+                <div style="display: grid; gap: 1rem;">
+                    <div style="display: flex; justify-content: space-between; padding: 0.8rem; background: #f8f9fa; border-radius: 8px;">
+                        <strong>Violation ID:</strong>
+                        <span style="color: #667eea; font-weight: bold;">#{{ violation[0] }}</span>
+                    </div>
+
+                    <div style="display: flex; justify-content: space-between; padding: 0.8rem; background: #f8f9fa; border-radius: 8px;">
+                        <strong>Violation Type:</strong>
+                        <span style="
+                            background-color: #dc3545; 
+                            color: white; 
+                            padding: 0.3rem 0.8rem; 
+                            border-radius: 12px; 
+                            font-size: 0.9rem;
+                            font-weight: 500;
+                        ">
+                            <i class="fas fa-hard-hat"></i> {{ violation[1] }}
+                        </span>
+                    </div>
+
+                    <div style="display: flex; justify-content: space-between; padding: 0.8rem; background: #f8f9fa; border-radius: 8px;">
+                        <strong>Student Name:</strong>
+                        {% if violation[2] and violation[2] != 'Unknown' %}
+                            <span style="color: #28a745; font-weight: bold;">
+                                <i class="fas fa-user-check"></i> {{ violation[2] }}
+                            </span>
+                        {% else %}
+                            <span style="color: #dc3545; font-style: italic;">
+                                <i class="fas fa-user-slash"></i> Unidentified
+                            </span>
+                        {% endif %}
+                    </div>
+
+                    <div style="display: flex; justify-content: space-between; padding: 0.8rem; background: #f8f9fa; border-radius: 8px;">
+                        <strong>Date:</strong>
+                        <span><i class="fas fa-calendar-alt"></i> {{ violation[3] }}</span>
+                    </div>
+
+                    <div style="display: flex; justify-content: space-between; padding: 0.8rem; background: #f8f9fa; border-radius: 8px;">
+                        <strong>Time:</strong>
+                        <span><i class="fas fa-clock"></i> {{ violation[4] }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3 style="margin-bottom: 1.5rem; color: #2c3e50;">
+                    <i class="fas fa-chart-bar"></i> Detection Statistics
+                </h3>
+
+                <div style="display: grid; gap: 1rem;">
+                    <div style="text-align: center; padding: 1rem; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border-radius: 10px;">
+                        <i class="fas fa-camera" style="font-size: 2rem; margin-bottom: 0.5rem;"></i>
+                        <div style="font-size: 1.5rem; font-weight: bold;">YOLO Detection</div>
+                        <div style="opacity: 0.9; font-size: 0.9rem;">Computer Vision Model</div>
+                    </div>
+
+                    <div style="text-align: center; padding: 1rem; background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); color: white; border-radius: 10px;">
+                        <i class="fas fa-brain" style="font-size: 2rem; margin-bottom: 0.5rem;"></i>
+                        <div style="font-size: 1.5rem; font-weight: bold;">AI Analysis</div>
+                        <div style="opacity: 0.9; font-size: 0.9rem;">Automated Detection</div>
+                    </div>
+
+                    {% if violation[2] and violation[2] != 'Unknown' %}
+                    <div style="text-align: center; padding: 1rem; background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%); color: white; border-radius: 10px;">
+                        <i class="fas fa-user-check" style="font-size: 2rem; margin-bottom: 0.5rem;"></i>
+                        <div style="font-size: 1.5rem; font-weight: bold;">Face Matched</div>
+                        <div style="opacity: 0.9; font-size: 0.9rem;">Student Identified</div>
+                    </div>
+                    {% else %}
+                    <div style="text-align: center; padding: 1rem; background: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%); color: white; border-radius: 10px;">
+                        <i class="fas fa-user-slash" style="font-size: 2rem; margin-bottom: 0.5rem;"></i>
+                        <div style="font-size: 1.5rem; font-weight: bold;">No Match</div>
+                        <div style="opacity: 0.9; font-size: 0.9rem;">Student Unidentified</div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Violation Image -->
+        {% if image_base64 %}
+        <div class="card">
+            <h3 style="margin-bottom: 1.5rem; color: #2c3e50;">
+                <i class="fas fa-image"></i> Violation Evidence
+            </h3>
+
+            <div style="text-align: center; background: #f8f9fa; padding: 2rem; border-radius: 10px;">
+                <img src="data:image/jpeg;base64,{{ image_base64 }}" 
+                     alt="Violation Evidence" 
+                     style="max-width: 100%; max-height: 600px; border-radius: 10px; box-shadow: 0 4px 15px rgba(0,0,0,0.2);">
+
+                <div style="margin-top: 1rem; color: #6c757d;">
+                    <p><i class="fas fa-info-circle"></i> This image shows the detected violation captured by the system</p>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Action Buttons -->
+        <div style="display: flex; gap: 1rem; justify-content: center; margin-top: 2rem;">
+            <a href="{{ url_for('violations') }}" class="btn btn-primary">
+                <i class="fas fa-list"></i> View All Violations
+            </a>
+            {% if violation[2] and violation[2] != 'Unknown' %}
+            <button class="btn btn-success" onclick="alert('Email notification feature would be implemented here')">
+                <i class="fas fa-envelope"></i> Send Notification
+            </button>
+            {% endif %}
+            <button class="btn btn-info" onclick="window.print()">
+                <i class="fas fa-print"></i> Print Report
+            </button>
+        </div>
+    </div>
+</div>
+
+<style>
+@media print {
+    .navbar, .btn, .card-header p, .card-header a {
+        display: none !important;
+    }
+
+    .card {
+        box-shadow: none !important;
+        border: 1px solid #ddd !important;
+    }
+
+    body {
+        background: white !important;
+    }
+}
+</style>
+{% endblock %}
